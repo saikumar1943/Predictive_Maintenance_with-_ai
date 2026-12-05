@@ -1,0 +1,205 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Predictive Maintenance Dashboard</title>
+
+    <link rel="stylesheet"
+          href="{% static 'prediction/style.css' %}">
+
+</head>
+
+<body>
+
+<div class="container">
+
+    <header class="dashboard-header">
+
+        <div class="icon">
+            ⚙
+        </div>
+
+        <div>
+
+            <h1>
+                Predictive Maintenance Dashboard
+            </h1>
+
+            <p>
+                Industrial Machinery Monitoring System
+            </p>
+
+        </div>
+
+    </header>
+
+
+    <!-- MAIN STATISTICS -->
+
+    <section class="dashboard-cards">
+
+
+        <div class="dashboard-card">
+
+            <div class="card-icon">
+                📊
+            </div>
+
+            <h3>
+                Total Predictions
+            </h3>
+
+            <div class="card-number">
+                {{ total_predictions }}
+            </div>
+
+        </div>
+
+
+        <div class="dashboard-card">
+
+            <div class="card-icon">
+                ✓
+            </div>
+
+            <h3>
+                Healthy Machines
+            </h3>
+
+            <div class="card-number">
+                {{ healthy_predictions }}
+            </div>
+
+        </div>
+
+
+        <div class="dashboard-card">
+
+            <div class="card-icon">
+                ⚠
+            </div>
+
+            <h3>
+                Failures Detected
+            </h3>
+
+            <div class="card-number">
+                {{ failure_predictions }}
+            </div>
+
+        </div>
+
+
+        <div class="dashboard-card">
+
+            <div class="card-icon">
+                🔌
+            </div>
+
+            <h3>
+                Power Failures
+            </h3>
+
+            <div class="card-number">
+                {{ power_failures }}
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- FAILURE TYPES -->
+
+    <section class="card">
+
+        <h2>
+            Failure Type Summary
+        </h2>
+
+        <div class="failure-summary">
+
+
+            <div class="failure-item">
+
+                <span>
+                    🔌 Power Failure
+                </span>
+
+                <strong>
+                    {{ power_failures }}
+                </strong>
+
+            </div>
+
+
+            <div class="failure-item">
+
+                <span>
+                    🔧 Tool Wear Failure
+                </span>
+
+                <strong>
+                    {{ tool_wear_failures }}
+                </strong>
+
+            </div>
+
+
+            <div class="failure-item">
+
+                <span>
+                    🌡 Heat Dissipation Failure
+                </span>
+
+                <strong>
+                    {{ heat_failures }}
+                </strong>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- NAVIGATION -->
+
+    <section class="dashboard-navigation">
+
+        <a href="/" class="dashboard-button">
+            ⚙ New Prediction
+        </a>
+
+        <a href="/history/" class="dashboard-button">
+            📋 Prediction History
+        </a>
+
+    </section>
+
+
+    <footer>
+
+        <p>
+            AI-Based Predictive Maintenance System
+        </p>
+
+        <p>
+            Powered by Machine Learning, Django & MySQL
+        </p>
+
+    </footer>
+
+</div>
+
+</body>
+
+</html>
