@@ -1,23 +1,21 @@
 
-from ibm_watsonx_ai import Credentials
-from ibm_watsonx_ai.foundation_models import ModelInference
+import os
 import json
 import re
 
-import os
-
-
 from dotenv import load_dotenv
+from ibm_watsonx_ai import Credentials
+from ibm_watsonx_ai.foundation_models import ModelInference
+
 load_dotenv()
-
-
 
 IBM_API_KEY = os.getenv("IBM_API_KEY")
 IBM_URL = os.getenv("IBM_URL")
 IBM_PROJECT_ID = os.getenv("IBM_PROJECT_ID")
 
-
-
+print("IBM API KEY loaded:", bool(IBM_API_KEY))
+print("IBM URL loaded:", bool(IBM_URL))
+print("IBM PROJECT ID loaded:", bool(IBM_PROJECT_ID))
 
 
 credentials = Credentials(
@@ -31,10 +29,55 @@ model = ModelInference(
     project_id=IBM_PROJECT_ID
 )
 
-print("IBM API KEY loaded:", bool(IBM_API_KEY))
-print("IBM URL loaded:", bool(IBM_URL))
-print("IBM PROJECT ID loaded:", bool(IBM_PROJECT_ID))
 
+def parse_ai_response(response):
+
+    try:
+        response = response.strip()
+
+        response = re.sub(
+            r"```json\s*|```\s*",
+            "",
+            response,
+            flags=re.IGNORECASE
+        )
+
+        start = response.find("{")
+        end = response.rfind("}")
+
+        if start == -1 or end == -1:
+            raise ValueError("No JSON object found")
+
+        json_text = response[start:end + 1]
+
+        data = json.loads(json_text)
+
+        return {
+            "title": data.get("title", "Maintenance Analysis"),
+            "why": data.get("why", ""),
+            "causes": data.get("causes", []),
+            "solutions": data.get("solutions", []),
+            "prevention": data.get("prevention", []),
+            "safety": data.get("safety", []),
+            "severity": data.get("severity", "Unknown"),
+            "severity_reason": data.get("severity_reason", "")
+        }
+
+    except Exception as e:
+
+        print("AI JSON PARSING ERROR:", str(e))
+        print("RAW AI RESPONSE:", repr(response))
+
+        return {
+            "title": "Maintenance Analysis",
+            "why": "AI response could not be parsed.",
+            "causes": [],
+            "solutions": [],
+            "prevention": [],
+            "safety": [],
+            "severity": "Unknown",
+            "severity_reason": "Please try again."
+        }
 
 
 def ask_ai(failure_type):
@@ -46,13 +89,13 @@ A machine learning model detected:
 
 Failure Type: {failure_type}
 
-Create a maintenance report.
+Create a detailed maintenance report.
 
 Return ONLY valid JSON.
 Do not use Markdown.
-Do not add text before or after the JSON.
+Do not add text before or after JSON.
 
-Use exactly this structure:
+Use exactly these fields:
 
 {{
     "title": "Maintenance Analysis for {failure_type}",
@@ -92,44 +135,31 @@ Rules:
 - Return valid JSON only.
 """
 
-    response = model.generate_text(prompt=prompt)
+    try:
 
-    print("RAW AI RESPONSE:", repr(response))
+        response = model.generate_text(
+            prompt=prompt,
+            params={
+                "max_new_tokens": 1200,
+                "temperature": 0.3
+            }
+        )
 
-    # Find the JSON object inside the AI response
-    match = re.search(r'\{.*\}', response, re.DOTALL)
+        print("RAW AI RESPONSE:", repr(response))
 
-    if match:
-        json_text = match.group(0)
+        return parse_ai_response(response)
 
-        try:
-            parsed_response = json.loads(json_text)
+    except Exception as e:
 
-            print("JSON PARSED SUCCESSFULLY")
+        print("IBM AI ERROR:", str(e))
 
-            return parsed_response
-
-        except json.JSONDecodeError as e:
-            print("JSON PARSE ERROR:", e)
-
-    return {
-    "title": f"Maintenance Analysis for {failure_type}",
-    "why": response,
-    "causes": [],
-    "solutions": [],
-    "prevention": [],
-    "safety": [],
-    "severity": "Unknown",
-    "severity_reason": "The AI response could not be converted into structured format."
-    }
-   
-
-
-
-
-
-
-
-
-    
-    
+        return {
+            "title": "AI Maintenance Report",
+            "why": "Unable to generate AI analysis.",
+            "causes": [],
+            "solutions": [],
+            "prevention": [],
+            "safety": [],
+            "severity": "Unknown",
+            "severity_reason": str(e)
+        }
