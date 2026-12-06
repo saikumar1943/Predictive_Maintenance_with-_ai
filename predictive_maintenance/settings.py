@@ -103,14 +103,13 @@ if os.environ.get("VERCEL"):
             "NAME": "/tmp/db.sqlite3",
         }
     }
-
 else:
     DATABASES = {
         "default": {
             "ENGINE": "django.db.backends.mysql",
             "NAME": "predictive_maintenance",
             "USER": "root",
-            "PASSWORD": "root",
+            "PASSWORD": "YOUR_LOCAL_MYSQL_PASSWORD",
             "HOST": "localhost",
             "PORT": "3306",
         }
