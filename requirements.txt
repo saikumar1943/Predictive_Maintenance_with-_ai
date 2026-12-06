@@ -27,7 +27,7 @@ nltk==3.9.2
 numpy==2.4.0
 ollama==0.6.2
 packaging==25.0
-pandas==3.0.3
+pandas==2.3.3
 preshed==3.0.12
 pydantic==2.12.5
 pydantic_core==2.41.5
